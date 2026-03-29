@@ -13,7 +13,7 @@ Choose a track based on your goal:
 
 - Identify the feature or screen and the primary interaction model (list, detail, editor, settings, tabbed).
 - Find a nearby example in the repo with `rg "TabView\("` or similar, then read the closest SwiftUI view.
-- Apply local conventions: prefer SwiftUI-native state, keep state local when possible, and use environment injection for shared dependencies.
+- Apply local conventions: prefer SwiftUI-native state, keep state local when possible, and use environment injection for shared dependencies. If a screen already has a dedicated feature model or view model that owns screen-level UI behavior, prefer keeping that UI state there instead of splitting ownership across the view and model without a clear benefit.
 - Choose the relevant component reference from `references/components-index.md` and follow its guidance.
 - If the interaction reveals secondary content by dragging or scrolling the primary content away, read `references/scroll-reveal.md` before implementing gestures manually.
 - Build the view with small, focused subviews and SwiftUI-native data flow.
@@ -44,14 +44,14 @@ Use the narrowest state tool that matches the ownership model:
 
 | Scenario | Preferred pattern |
 | --- | --- |
-| Local UI state owned by one view | `@State` |
+| Local UI state owned by one view and not part of broader screen behavior | `@State` |
 | Child mutates parent-owned value state | `@Binding` |
 | Root-owned reference model on iOS 17+ | `@State` with an `@Observable` type |
 | Child reads or mutates an injected `@Observable` model on iOS 17+ | Pass it explicitly as a stored property |
 | Shared app service or configuration | `@Environment(Type.self)` |
 | Legacy reference model on iOS 16 and earlier | `@StateObject` at the root, `@ObservedObject` when injected |
 
-Choose the ownership location first, then pick the wrapper. Do not introduce a reference model when plain value state is enough.
+Choose the ownership location first, then pick the wrapper. Do not introduce a reference model when plain value state is enough, but when a feature already has a dedicated screen model that coordinates UI behavior, it is reasonable to keep related screen UI state there for a single ownership source.
 
 ## Cross-cutting references
 
